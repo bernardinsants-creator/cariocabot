@@ -1,6 +1,6 @@
 "use strict";
 importScripts("guardados.js");
-const CAIXA = "cariocabot-1", ARQUIVOS = ["./", "app.js", "guardados.js", "chave.js", "manifest.webmanifest", "icone-180.png", "icone-192.png"];
+const CAIXA = "cariocabot-2", ARQUIVOS = ["./", "app.js", "guardados.js", "chave.js", "manifest.webmanifest", "icone-180.png", "icone-192.png"];
 
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CAIXA).then(c => c.addAll(ARQUIVOS))); });
 self.addEventListener("activate", e => e.waitUntil((async () => {

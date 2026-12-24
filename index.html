@@ -27,6 +27,7 @@ p{margin:0;color:var(--fraco)}
 .saldo{font-size:14px;margin-top:13px}.verde,.trio .verde{color:var(--verde)}.vermelho,.trio .vermelho{color:var(--vermelho)}
 .aviso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:14px 16px;border-top:1px solid var(--linha);overflow-wrap:anywhere}.aviso:first-child{border-top:0}
 .aviso b{font-size:16px;line-height:1.35}.aviso time{font-size:13px;color:var(--mudo);padding-top:2px;font-variant-numeric:tabular-nums}.aviso p{grid-column:1/-1;white-space:pre-line;font-size:15px}
+.por{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums}.por:first-child{border-top:0}.por>span{min-width:0;overflow-wrap:anywhere}.por small{display:block;font-size:13px;color:var(--mudo)}.por>b{white-space:nowrap}
 .lista{padding:0;overflow:hidden}
 .passos{margin:14px 0 0;padding:0;list-style:none;counter-reset:n}.passos li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:11px;padding:9px 0;color:var(--fraco)}.passos li::before{content:counter(n);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sup2);color:var(--latao);font-size:14px;font-weight:700}.passos b{color:var(--txt)}
 #guia h2{font-size:21px;color:var(--txt);margin:0 0 6px;line-height:1.25}
@@ -44,6 +45,7 @@ button{display:block;width:100%;min-height:50px;margin-top:16px;border:0;border-
     <section class="caixa parcial"><p id="p-dia"></p><strong id="p-lucro"></strong>
       <div class="trio"><div><b class="verde" id="p-green"></b>green</div><div><b class="vermelho" id="p-red"></b>red</div><div><b id="p-abertas"></b>em aberto</div></div>
       <p class="saldo" id="p-saldo"></p></section>
+    <section id="perfis" hidden><h2>Por perfil</h2><div class="caixa lista" id="p-perfis"></div></section>
     <div id="avisos"></div>
     <button id="outro">Ligar de novo ao computador</button>
   </div>

@@ -61,6 +61,10 @@ async function mostrarPainel() {
   $("p-lucro").textContent = reais(p.lucro, true); $("p-lucro").className = p.lucro > 0 ? "verde" : p.lucro < 0 ? "vermelho" : "";
   $("p-green").textContent = p.green; $("p-red").textContent = p.red; $("p-abertas").textContent = p.abertas;
   $("p-saldo").textContent = `Saldo fictício: ${reais(p.saldo)}`;
+  const perfis = p.perfis || [];  // só vem quando há mais de um
+  $("perfis").hidden = !perfis.length;
+  $("p-perfis").replaceChildren(...perfis.map(x => el("div", "por", el("span", "", x.nome, el("small", "", `${x.green} green, ${x.red} red · saldo ${reais(x.saldo)}`)),
+    el("b", x.lucro > 0 ? "verde" : x.lucro < 0 ? "vermelho" : "", reais(x.lucro, true)))));
   const dias = Map.groupBy ? Map.groupBy(avisos, a => dia(a.quando * 1000)) : avisos.reduce((m, a) => { const d = dia(a.quando * 1000); return m.set(d, [...(m.get(d) || []), a]); }, new Map());
   $("avisos").replaceChildren(...[...dias].flatMap(([d, itens]) => [el("h2", "", nomeDoDia(d)), el("section", "caixa lista", ...itens.map(a =>
     el("article", "aviso", el("b", a.tipo === "green" ? "verde" : a.tipo === "red" ? "vermelho" : "", a.titulo),
