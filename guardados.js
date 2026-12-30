@@ -1,6 +1,6 @@
 "use strict";
 // Memória do aparelho, usada pela página e pelo sw.js. Nada daqui sai do iPhone.
-const MAXIMO = 300;
+const MAXIMO = 300, FICAM = ["green", "red", "devolvida"];  // o limite vale para cada grupo: os resultados não saem por causa dos outros avisos
 function banco() {
   return new Promise((sim, nao) => {
     const p = indexedDB.open("cariocabot", 1);
@@ -24,6 +24,7 @@ const lerEstado = nome => usar("estado", "readonly", g => g.get(nome));
 const guardarEstado = (nome, valor) => usar("estado", "readwrite", g => g.put(valor, nome));
 async function guardarAviso(aviso) {
   await usar("avisos", "readwrite", g => g.put(aviso));
-  const velhos = (await lerAvisos()).slice(MAXIMO);
+  const todos = await lerAvisos(), final = a => FICAM.includes(a.tipo);
+  const velhos = [...todos.filter(final).slice(MAXIMO), ...todos.filter(a => !final(a)).slice(MAXIMO)];
   if (velhos.length) await usar("avisos", "readwrite", g => { velhos.forEach(v => g.delete(v.id)); });
 }

@@ -30,7 +30,7 @@ p{margin:0;color:var(--fraco)}
 .por{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums}.por:first-child{border-top:0}.por>span{min-width:0;overflow-wrap:anywhere}.por small{display:block;font-size:13px;color:var(--mudo)}.por>b{white-space:nowrap}
 .lista{padding:0;overflow:hidden}
 .passos{margin:14px 0 0;padding:0;list-style:none;counter-reset:n}.passos li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:11px;padding:9px 0;color:var(--fraco)}.passos li::before{content:counter(n);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sup2);color:var(--latao);font-size:14px;font-weight:700}.passos b{color:var(--txt)}
-#guia h2{font-size:21px;color:var(--txt);margin:0 0 6px;line-height:1.25}
+#guia{margin-bottom:18px}#guia h2{font-size:21px;color:var(--txt);margin:0 0 6px;line-height:1.25}
 button{display:block;width:100%;min-height:50px;margin-top:16px;border:0;border-radius:14px;background:var(--latao);color:#15110a;font:inherit;font-weight:600;cursor:pointer}button:active{opacity:.8}button:disabled{opacity:.5}
 #outro{background:none;color:var(--mudo);font-size:14px;font-weight:400;min-height:44px}
 :focus-visible{outline:2px solid var(--latao);outline-offset:3px}
@@ -44,6 +44,9 @@ nav button{flex:1;max-width:264px;margin:0;min-height:60px;border-radius:0;backg
 .feitas{margin-top:12px}.feita{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--linha);overflow-wrap:anywhere}.feita:last-child{padding-bottom:0}.feita b{font-size:16px;font-weight:600;line-height:1.35}.feita small{font-size:13px;color:var(--mudo)}
 .trilho{height:6px;border-radius:3px;background:var(--linha);overflow:hidden;margin:6px 0 2px}.trilho i{display:block;height:100%;border-radius:3px;background:var(--latao)}.trilho.verde i{background:var(--verde)}.trilho.vermelho i{background:var(--vermelho)}
 .quanto{font-size:15px;color:var(--fraco);font-variant-numeric:tabular-nums}.quanto.verde{color:var(--verde)}.quanto.vermelho{color:var(--vermelho)}
+.filtro{display:flex;gap:8px}.filtro button{flex:1;min-height:44px;margin:0;background:var(--sup);border:1px solid var(--linha);color:var(--fraco);font-size:15px}.filtro button[aria-pressed=true]{border-color:var(--latao);color:var(--latao)}
+.soma{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding:14px 16px;margin-bottom:10px;font-size:15px;color:var(--fraco)}.soma strong{flex:1;font-size:26px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.final{border-left:4px solid var(--linha)}.final.verde{border-left-color:var(--verde);color:inherit}.final.vermelho{border-left-color:var(--vermelho);color:inherit}.final .ganho{white-space:nowrap;font-variant-numeric:tabular-nums}.final small{grid-column:1/-1;font-size:13px;color:var(--mudo)}.nada{padding:16px}
 .rodape{font-size:13px;color:var(--mudo);margin:14px 2px 0}
 </style>
 </head>
@@ -60,11 +63,13 @@ nav button{flex:1;max-width:264px;margin:0;min-height:60px;border-radius:0;backg
     <button id="outro">Ligar de novo ao computador</button>
   </div></div>
   <div id="vivos" hidden></div>
+  <div id="resultados" hidden></div>
 </main>
-<nav aria-label="Telas"><button data-aba="avisos" aria-current>Avisos</button><button data-aba="aovivo">Ao vivo<span id="conta" hidden></span></button></nav>
+<nav aria-label="Telas"><button data-aba="avisos" aria-current>Avisos</button><button data-aba="aovivo">Ao vivo<span id="conta" hidden></span></button><button data-aba="resultados">Resultados</button></nav>
 <script src="chave.js"></script>
 <script src="guardados.js"></script>
 <script src="app.js"></script>
 <script src="aovivo.js"></script>
+<script src="resultados.js"></script>
 </body>
 </html>

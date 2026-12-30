@@ -74,6 +74,7 @@ async function mostrar() {
   $("guia").hidden = true;
   try { await mostrarPainel(); } catch { $("painel").hidden = true; }
   atualizarVivos();
+  mostrarResultados().catch(() => {});
   try { await mostrarGuia(); } catch { guia("Não consegui preparar os avisos", "Confira a internet, feche o app e abra de novo."); }
 }
 

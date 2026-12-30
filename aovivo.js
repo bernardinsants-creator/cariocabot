@@ -125,10 +125,11 @@ async function atualizarVivos() {
 }
 function trocarAba(nova) {
   aba = nova;
-  $("tela-avisos").hidden = nova !== "avisos"; $("vivos").hidden = nova !== "aovivo";
+  $("tela-avisos").hidden = nova !== "avisos"; $("vivos").hidden = nova !== "aovivo"; $("resultados").hidden = nova !== "resultados";
   for (const b of document.querySelectorAll("nav button")) b.toggleAttribute("aria-current", b.dataset.aba === nova);
   scrollTo(0, 0);
   if (nova === "aovivo") atualizarVivos();
+  if (nova === "resultados") mostrarResultados();
 }
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => trocarAba(b.dataset.aba);
 setInterval(lerPlacares, LER_MS);
