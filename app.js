@@ -73,6 +73,7 @@ async function mostrarPainel() {
 async function mostrar() {
   $("guia").hidden = true;
   try { await mostrarPainel(); } catch { $("painel").hidden = true; }
+  atualizarVivos();
   try { await mostrarGuia(); } catch { guia("Não consegui preparar os avisos", "Confira a internet, feche o app e abra de novo."); }
 }
 
@@ -82,4 +83,4 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", () => { refazer = false; mostrar(); });
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && $("recado").textContent === "") mostrar(); });
-mostrar();
+addEventListener("DOMContentLoaded", mostrar);  // espera o aovivo.js
