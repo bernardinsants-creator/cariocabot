@@ -1,6 +1,6 @@
 "use strict";
 // Aba Ao vivo. Os jogos e as apostas vieram do computador, dentro dos avisos; o placar vem da ESPN, só pelo número do jogo.
-const ESPN = "https://site.api.espn.com/apis/site/v2/sports/", LER_MS = 30000, SOME_S = 6 * 3600, LIGAS = ["basketball/nba", "soccer/all", "football/nfl"];
+const ESPN = "https://site.api.espn.com/apis/site/v2/sports/", LER_MS = 30000, PERTO_S = 36 * 3600, SOME_S = 6 * 3600, LIGAS = ["basketball/nba", "soccer/all", "football/nfl"];
 const placares = new Map();  // número do jogo -> {estado, tempo, pontos, jogadores, em}
 let meusJogos = [], jogosFora = 0, listaDe = 0, lendo = false, aba = "avisos";
 
@@ -45,7 +45,7 @@ async function lerJogo(j) {
   placares.set(j.i, {estado: st.type.state, tempo: lerTempo(st, j.f), pontos: st.type.state === "pre" ? [null, null] : j.x ? pontos.reverse() : pontos, jogadores: nba ? lerJogadores(d) : null, em: Date.now()});
 }
 async function lerPlacares() {
-  if (lendo || document.hidden || aba !== "aovivo") return;
+  if (lendo || document.hidden || !["aovivo", "campeonatos"].includes(aba)) return;
   lendo = true;
   const agora = Date.now() / 1000;
   await Promise.allSettled(meusJogos.filter(j => j.i && LIGAS.includes(j.f) && j.h <= agora && agora < j.h + SOME_S && placares.get(j.i)?.estado !== "post").map(j => lerJogo(j).then(desenharVivos)));
@@ -94,7 +94,7 @@ const horaDe = t => new Date(t * 1000).toLocaleTimeString("pt-BR", {...BRASILIA,
 function cartaoVivo(j, agora) {
   const p = placares.get(j.i), rola = p?.estado === "in", comecou = j.h <= agora;
   const quando = (dia(j.h * 1000) === dia(Date.now()) ? "Hoje" : dia(j.h * 1000) === dia(Date.now() + 864e5) ? "Amanhã" : nomeDoDia(dia(j.h * 1000))) + `, ${horaDe(j.h)}`;
-  const situacao = !comecou ? quando : p ? p.tempo : j.i ? "Procurando o placar" : "Sem placar deste jogo";
+  const situacao = agora >= j.h + SOME_S ? `${quando} · esperando o resultado` : !comecou ? quando : p ? p.tempo : j.i ? "Procurando o placar" : "Sem placar deste jogo";
   const time = i => el("div", "time", el("span", "", j.t[i]), comecou ? el("b", "", p?.pontos[i] == null ? "–" : String(p.pontos[i])) : "");
   return el("article", "caixa jogo", el("div", "topo-j", el("span", rola ? "agora" : "", situacao), el("small", "", `${reais(j.a.reduce((s, a) => s + a.v, 0))} em jogo`)),
     time(0), j.t[1] ? time(1) : "",
@@ -106,16 +106,17 @@ function cartaoVivo(j, agora) {
     })));
 }
 function desenharVivos() {
-  const agora = Date.now() / 1000, vale = meusJogos.filter(j => agora < j.h + SOME_S), acabou = j => placares.get(j.i)?.estado === "post";
+  const agora = Date.now() / 1000, vale = meusJogos.filter(j => agora < j.h + SOME_S && j.h < agora + PERTO_S), longe = jogosFora + meusJogos.filter(j => j.h >= agora + PERTO_S).length, acabou = j => placares.get(j.i)?.estado === "post";
   const rolando = vale.filter(j => j.h <= agora && !acabou(j)), depois = vale.filter(j => j.h > agora), fim = vale.filter(j => j.h <= agora && acabou(j));
   $("conta").textContent = rolando.length || ""; $("conta").hidden = !rolando.length;
+  if (aba === "campeonatos") return desenharCampeonatos(agora);
   if (aba !== "aovivo") return;
   const parte = (titulo, jogos) => jogos.length ? [el("h2", "", titulo), ...jogos.map(j => cartaoVivo(j, agora))] : [];
   const lidos = [...placares.values()].map(p => p.em), velho = rolando.some(j => j.i && Date.now() - (placares.get(j.i)?.em || 0) > 9e4);
   $("vivos").replaceChildren(
     ...(vale.length ? [] : [el("section", "caixa", el("p", "", listaDe ? "Nenhuma aposta em aberto nos próximos jogos." : "Os jogos aparecem aqui quando chegar o próximo aviso do computador."))]),
     ...parte("Rolando agora", rolando), ...parte("Acabaram, esperando o resultado", fim), ...parte("Começam depois", depois),
-    ...(jogosFora ? [el("p", "rodape", `E mais ${jogosFora} jogo${jogosFora > 1 ? "s" : ""} depois desses.`)] : []),
+    ...(longe ? [el("p", "rodape", `E mais ${longe} jogo${longe > 1 ? "s" : ""} depois desses.`)] : []),
     ...(listaDe ? [el("p", "rodape", `${rolando.length && velho && !lendo ? "Placar parado: confira a internet. " : lidos.length ? `Placar lido às ${horaDe(Math.max(...lidos) / 1000)}. ` : ""}Apostas até ${horaDe(listaDe)}. O resultado oficial é o do robô.`)] : []));
 }
 async function atualizarVivos() {
@@ -125,10 +126,10 @@ async function atualizarVivos() {
 }
 function trocarAba(nova) {
   aba = nova;
-  $("tela-avisos").hidden = nova !== "avisos"; $("vivos").hidden = nova !== "aovivo"; $("resultados").hidden = nova !== "resultados";
+  $("tela-avisos").hidden = nova !== "avisos"; $("vivos").hidden = nova !== "aovivo"; $("campeonatos").hidden = nova !== "campeonatos"; $("resultados").hidden = nova !== "resultados";
   for (const b of document.querySelectorAll("nav button")) b.toggleAttribute("aria-current", b.dataset.aba === nova);
   scrollTo(0, 0);
-  if (nova === "aovivo") atualizarVivos();
+  if (nova === "aovivo" || nova === "campeonatos") atualizarVivos();
   if (nova === "resultados") mostrarResultados();
 }
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => trocarAba(b.dataset.aba);
